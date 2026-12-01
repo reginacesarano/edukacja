@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kwantowy Świat — Interaktywna strona o mechanice kwantowej</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --bg-elevated: #0e1626;
+            --bg-card: rgba(17, 27, 46, 0.78);
+            --bg-card-hover: rgba(24, 38, 64, 0.92);
+            --border: rgba(125, 211, 252, 0.16);
+            --border-strong: rgba(56, 189, 248, 0.45);
+            --text-main: #eef4ff;
+            --text-muted: #9fb0cc;
+            --accent-cyan: #38bdf8;
+            --accent-violet: #a855f7;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+            --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.65;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Pasek postępu czytania */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet), var(--accent-emerald));
+            z-index: 1200;
+            transition: width 0.08s linear;
+        }
+
+        /* Nawigacja */
+        header.navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: rgba(7, 11, 20, 0.82);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 750;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-orb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #7dd3fc, #38bdf8 45%, #7e22ce 100%);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+            animation: pulseOrb 3.6s ease-in-out infinite;
+        }
+
+        @keyframes pulseOrb {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 16px rgba(56, 189, 248, 0.5); }
+            50% { transform: scale(1.08); box-shadow: 0 0 26px rgba(168, 85, 247, 0.65); }
+        }
+
+        nav.nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        nav.nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            font-weight: 550;
+            padding: 0.45rem 0.78rem;
+            border-radius: 999px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        nav.nav-links a:hover,
+        nav.nav-links a.active {
+            color: var(--text-main);
+            background: rgba(56, 189, 248, 0.14);
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.3);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 0.45rem 0.7rem;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        /* Baner powitalny (Hero) */
+        .hero {
+            position: relative;
+            min-height: min(88vh, 760px);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+
+        #hero-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-vignette {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.16), transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.16), transparent 52%),
+                linear-gradient(180deg, rgba(7, 11, 20, 0.45) 0%, rgba(7, 11, 20, 0.88) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 3.5rem 1.25rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.38rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #bae6fd;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            animation: fadeSlideUp 0.7s ease both;
+        }
+
+        .hero-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 10px var(--accent-emerald);
+            animation: blink 1.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        .hero h1 {
+            margin: 0 0 1rem;
+            font-size: clamp(2.15rem, 5.5vw, 4.1rem);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            max-width: 18ch;
+            animation: fadeSlideUp 0.85s ease 0.08s both;
+        }
+
+        .gradient-text {
+            background: linear-gradient(120deg, #7dd3fc 0%, #38bdf8 38%, #c084fc 75%, #34d399 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            margin: 0 0 1.8rem;
+            max-width: 58ch;
+            color: #c8d6ee;
+            font-size: clamp(1rem, 1.8vw, 1.18rem);
+            animation: fadeSlideUp 0.95s ease 0.16s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            animation: fadeSlideUp 1.05s ease 0.24s both;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.35rem;
+            border-radius: 12px;
+            font-weight: 650;
+            font-size: 0.96rem;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+            color: #04101c;
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.5);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sekcje główne */
+        main {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 1.25rem 4.5rem;
+        }
+
+        section.content-section {
+            padding-top: 4.25rem;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-cyan);
+            margin-bottom: 0.45rem;
+        }
+
+        .section-header h2 {
+            margin: 0 0 0.6rem;
+            font-size: clamp(1.6rem, 3.4vw, 2.45rem);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .section-header p {
+            margin: 0;
+            color: var(--text-muted);
+            max-width: 66ch;
+        }
+
+        /* Animacja wejścia przy przewijaniu */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Karty pojęć */
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.15rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.4rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-violet), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+            border-color: var(--border-strong);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.9rem;
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        .card:nth-child(2) .card-icon {
+            background: rgba(168, 85, 247, 0.14);
+            color: #d8b4fe;
+            border-color: rgba(168, 85, 247, 0.3);
+        }
+
+        .card:nth-child(3) .card-icon {
+            background: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .card h3 {
+            margin: 0 0 0.5rem;
+            font-size: 1.15rem;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .formula-pill {
+            margin-top: 0.9rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 9px;
+            background: rgba(7, 11, 20, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+            font-size: 0.88rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        /* Układ symulacji */
+        .sim-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.4rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.75rem;
+        }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr);
+            gap: 1.35rem;
+            align-items: start;
+        }
+
+        .chart-frame {
+            background: #080d18;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: var(--radius-md);
+            padding: 0.65rem;
+            overflow-x: auto;
+        }
+
+        svg.plot-svg {
+            display: block;
+            width: 100%;
+            min-width: 440px;
+            height: auto;
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.7rem;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .swatch {
+            width: 14px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        /* Suwaki i kontrolki */
+        .controls-panel {
+            background: rgba(9, 15, 28, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+
+        .control-group output {
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 0.88rem;
+            color: var(--accent-cyan);
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.25);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            border: 3px solid #070b14;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            border: 3px solid #070b14;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.6rem;
+            margin-top: 0.25rem;
+        }
+
+        .stat-box {
+            background: rgba(17, 27, 46, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 10px;
+            padding: 0.65rem 0.75rem;
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .stat-box strong {
+            display: block;
+            margin-top: 0.15rem;
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.85rem;
+            font-size: 0.86rem;
+            border-radius: 9px;
+            background: rgba(56, 189, 248, 0.14);
+            color: #e0f2fe;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-sm:hover {
+            background: rgba(56, 189, 248, 0.25);
+        }
+
+        .btn-sm.active-n {
+            background: var(--accent-violet);
+            border-color: var(--accent-violet);
+            color: #fff;
+        }
+
+        /* Kubit / Sfera Blocha */
+        .qubit-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        #bloch-canvas {
+            width: 100%;
+            max-width: 340px;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, rgba(56, 189, 248, 0.12), rgba(7, 11, 20, 0.95) 75%);
+            border: 1px solid var(--border);
+        }
+
+        .prob-bars {
+            width: 100%;
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .prob-bar-track {
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.18);
+            overflow: hidden;
+            margin-top: 0.25rem;
+        }
+
+        .prob-bar-fill-0 {
+            height: 100%;
+            width: 50%;
+            background: linear-gradient(90deg, var(--accent-cyan), #60a5fa);
+            transition: width 0.2s ease;
+        }
+
+        .prob-bar-fill-1 {
+            height: 100%;
+            width: 50%;
+            background: linear-gradient(90deg, var(--accent-violet), #f472b6);
+            transition: width 0.2s ease;
+        }
+
+        .measurement-badge {
+            padding: 0.5rem 0.85rem;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #a7f3d0;
+            font-size: 0.88rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Zakładki / Quiz */
+        .quiz-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 0.65rem;
+            margin: 1rem 0;
+        }
+
+        .quiz-option {
+            text-align: left;
+            padding: 0.8rem 1rem;
+            border-radius: 11px;
+            background: rgba(9, 15, 28, 0.75);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 0.94rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.18);
+            color: #d1fae5;
+        }
+
+        .quiz-option.wrong {
+            border-color: #f43f5e;
+            background: rgba(244, 63, 94, 0.16);
+            color: #ffe4e6;
+        }
+
+        .quiz-feedback {
+            min-height: 1.5em;
+            font-size: 0.92rem;
+            color: #bae6fd;
+        }
+
+        /* Stopka */
+        footer {
+            border-top: 1px solid var(--border);
+            background: var(--bg-elevated);
+            padding: 2rem 1.25rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsywność dla telefonów i tabletów */
+        @media (max-width: 900px) {
+            .concepts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sim-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .menu-toggle {
+                display: inline-flex;
+            }
+
+            nav.nav-links {
+                position: fixed;
+                top: 59px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.25rem;
+                padding: 0.85rem 1.25rem 1.1rem;
+                background: rgba(7, 11, 20, 0.97);
+                border-bottom: 1px solid var(--border);
+                transform: translateY(-110%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.28s ease, opacity 0.25s ease;
+            }
+
+            nav.nav-links.open {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            nav.nav-links a {
+                padding: 0.7rem 0.9rem;
+                font-size: 1rem;
+            }
+
+            .hero {
+                min-height: 78vh;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="#top" class="brand">
+                <span class="brand-orb" aria-hidden="true"></span>
+                <span>Kwantowy Świat</span>
+            </a>
+
+            <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Otwórz menu nawigacji" aria-expanded="false">
+                ☰
+            </button>
+
+            <nav class="nav-links" id="nav-links" aria-label="Nawigacja główna">
+                <a href="#podstawy" class="nav-link">Podstawy</a>
+                <a href="#paczka-falowa" class="nav-link">Nieoznaczoność</a>
+                <a href="#studnia" class="nav-link">Studnia potencjału</a>
+                <a href="#kubit" class="nav-link">Kubit</a>
+                <a href="#quiz" class="nav-link">Sprawdź się</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" id="top" aria-label="Sekcja powitalna">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="dot" aria-hidden="true"></span>
+                <span>Interaktywne laboratorium fizyki mikroświata</span>
+            </div>
+            <h1>Gdzie cząstka jest <span class="gradient-text">falą prawdopodobieństwa</span></h1>
+            <p>
+                Odkryj fundamenty mechaniki kwantowej: superpozycję stanów, zasadę nieoznaczoności Heisenberga,
+                kwantowanie energii oraz logikę kubitów. Przesuwaj suwaki i obserwuj, jak zmienia się zachowanie układów kwantowych.
+            </p>
+            <div class="hero-actions">
+                <a href="#paczka-falowa" class="btn btn-primary">Rozpocznij symulację</a>
+                <a href="#podstawy" class="btn btn-ghost">Poznaj kluczowe pojęcia</a>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <!-- Sekcja 1: Podstawowe pojęcia -->
+        <section class="content-section reveal" id="podstawy">
+            <div class="section-header">
+                <span class="section-tag">01 · Fundamenty</span>
+                <h2>Trzy filary opisu kwantowego</h2>
+                <p>
+                    W skali atomowej i subatomowej klasyczna intuicja torów i determinizmu ustępuje miejsca opisowi falowemu
+                    oraz rachunkowi prawdopodobieństwa.
+                </p>
+            </div>
+
+            <div class="concepts-grid">
+                <article class="card">
+                    <div class="card-icon">ψ</div>
+                    <h3>Funkcja falowa i superpozycja</h3>
+                    <p>
+                        Stan układu kwantowego opisuje zespolona funkcja falowa $\psi(x,t)$. Kwadrat jej modułu $|\psi|^2$
+                        określa gęstość prawdopodobieństwa znalezienia cząstki w danym miejscu podczas pomiaru.
+                    </p>
+                    <div class="formula-pill">P(x) dx = |ψ(x, t)|² dx</div>
+                </article>
+
+                <article class="card">
+                    <div class="card-icon">Δ</div>
+                    <h3>Zasada nieoznaczoności</h3>
+                    <p>
+                        Nie można jednocześnie dowolnie dokładnie wyznaczyć położenia i pędu cząstki. To fundamentalna
+                        własność fal materii, a nie jedynie ograniczenie aparatury pomiarowej.
+                    </p>
+                    <div class="formula-pill">Δx · Δp ≥ ħ / 2</div>
+                </article>
+
+                <article class="card">
+                    <div class="card-icon">Eₙ</div>
+                    <h3>Kwantowanie stanów</h3>
+                    <p>
+                        Gdy cząstka jest uwięziona (np. elektron w atomie lub studni potencjału), warunki brzegowe
+                        dopuszczają tylko wybrane, dyskretne wartości energii i fali stojącej.
+                    </p>
+                    <div class="formula-pill">Ĥψ = Eψ</div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Sekcja 2: Paczka falowa i zasada nieoznaczoności -->
+        <section class="content-section reveal" id="paczka-falowa">
+            <div class="section-header">
+                <span class="section-tag">02 · Symulacja interaktywna</span>
+                <h2>Paczka falowa i zasada nieoznaczoności</h2>
+                <p>
+                    Zmieniaj szerokość paczki falowej $\sigma_x$ oraz średni pęd $p_0$, aby zobaczyć zależność między
+                    zlokalizowaniem położenia a rozrzutem pędu.
+                </p>
+            </div>
+
+            <div class="sim-box">
+                <div class="sim-grid">
+                    <div>
+                        <div class="chart-frame">
+                            <svg class="plot-svg" id="wavepacket-svg" viewBox="0 0 700 320" role="img" aria-label="Wykres paczki falowej i gęstości prawdopodobieństwa">
+                                <g id="wp-grid"></g>
+                                <path id="wp-prob" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2.5"></path>
+                                <path id="wp-real" fill="none" stroke="#c084fc" stroke-width="2"></path>
+                            </svg>
+                        </div>
+                        <div class="legend-row">
+                            <span class="legend-item"><span class="swatch" style="background:#38bdf8; height:10px; border-radius:3px;"></span> Gęstość prawdopodobieństwa |ψ(x)|²</span>
+                            <span class="legend-item"><span class="swatch" style="background:#c084fc;"></span> Część rzeczywista Re[ψ(x)]</span>
+                        </div>
+                    </div>
+
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <label for="wp-sigma">
+                                <span>Szerokość paczki (Δx)</span>
+                                <output id="wp-sigma-out" for="wp-sigma">1.20</output>
+                            </label>
+                            <input id="wp-sigma" type="range" min="0.45" max="2.60" step="0.05" value="1.20">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="wp-momentum">
+                                <span>Średni pęd (p₀)</span>
+                                <output id="wp-momentum-out" for="wp-momentum">4.0</output>
+                            </label>
+                            <input id="wp-momentum" type="range" min="-10" max="10" step="0.5" value="4.0">
+                        </div>
+
+                        <div class="btn-row">
+                            <button class="btn-sm" id="wp-animate-btn" type="button">Ewolucja w czasie: Włącz</button>
+                            <button class="btn-sm" id="wp-reset-btn" type="button">Reset</button>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span>Nieoznaczoność Δx</span>
+                                <strong id="stat-dx">—</strong>
+                            </div>
+                            <div class="stat-box">
+                                <span>Nieoznaczoność Δp</span>
+                                <strong id="stat-dp">—</strong>
+                            </div>
+                            <div class="stat-box">
+                                <span>Iloczyn Δx · Δp</span>
+                                <strong id="stat-prod">—</strong>
+                            </div>
+                            <div class="stat-box">
+                                <span>Granica ħ / 2</span>
+                                <strong id="stat-limit">0.500</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sekcja 3: Nieskończona studnia potencjału -->
+        <section class="content-section reveal" id="studnia">
+            <div class="section-header">
+                <span class="section-tag">03 · Kwantowanie energii</span>
+                <h2>Cząstka w studni potencjału</h2>
+                <p>
+                    Wybierz numer stanu kwantowego $n$ oraz zmień szerokość studni $L$, aby obserwować fale stojące i
+                    skokowy wzrost energii $E_n \propto n^2 / L^2$.
+                </p>
+            </div>
+
+            <div class="sim-box">
+                <div class="sim-grid">
+                    <div>
+                        <div class="chart-frame">
+                            <svg class="plot-svg" id="well-svg" viewBox="0 0 700 320" role="img" aria-label="Wykres funkcji falowej i gęstości prawdopodobieństwa w studni potencjału">
+                                <g id="well-grid"></g>
+                                <path id="well-prob" fill="rgba(16, 185, 129, 0.22)" stroke="#10b981" stroke-width="2.5"></path>
+                                <path id="well-psi" fill="none" stroke="#38bdf8" stroke-width="2.2"></path>
+                            </svg>
+                        </div>
+                        <div class="legend-row">
+                            <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span> Funkcja falowa ψₙ(x)</span>
+                            <span class="legend-item"><span class="swatch" style="background:#10b981; height:10px; border-radius:3px;"></span> Gęstość prawdopodobieństwa |ψₙ(x)|²</span>
+                        </div>
+                    </div>
+
+                    <div class="controls-panel">
+                        <div>
+                            <div style="font-size:0.92rem; font-weight:600; margin-bottom:0.45rem;">Poziom energetyczny (n)</div>
+                            <div class="btn-row" role="group" aria-label="Wybór poziomu energetycznego">
+                                <button class="btn-sm active-n" data-n="1" type="button">n = 1</button>
+                                <button class="btn-sm" data-n="2" type="button">n = 2</button>
+                                <button class="btn-sm" data-n="3" type="button">n = 3</button>
+                                <button class="btn-sm" data-n="4" type="button">n = 4</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="well-width">
+                                <span>Szerokość studni (L)</span>
+                                <output id="well-width-out" for="well-width">1.00 nm</output>
+                            </label>
+                            <input id="well-width" type="range" min="0.50" max="2.50" step="0.05" value="1.00">
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span>Liczba węzłów</span>
+                                <strong id="well-nodes">0</strong>
+                            </div>
+                            <div class="stat-box">
+                                <span>Energia względna Eₙ / E₁(1nm)</span>
+                                <strong id="well-energy">1.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sekcja 4: Kubit i superpozycja -->
+        <section class="content-section reveal" id="kubit">
+            <div class="section-header">
+                <span class="section-tag">04 · Informatyka kwantowa</span>
+                <h2>Stan kubitu i pomiar kwantowy</h2>
+                <p>
+                    Stan pojedynczego kubitu $|\psi\rangle = \cos(\theta/2)|0\rangle + e^{i\phi}\sin(\theta/2)|1\rangle$ można
+                    wyobrazić jako punkt na sferze Blocha. Pomiar rzutuje go na $|0\rangle$ lub $|1\rangle$.
+                </p>
+            </div>
+
+            <div class="sim-box">
+                <div class="sim-grid">
+                    <div class="qubit-visual">
+                        <canvas id="bloch-canvas" width="340" height="340" aria-label="Wizualizacja wektora stanu kubitu"></canvas>
+                        <div class="prob-bars">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+                                    <span>Prawdopodobieństwo stanu |0⟩</span>
+                                    <strong id="prob-0-text">50.0%</strong>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill-0" id="prob-0-bar"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+                                    <span>Prawdopodobieństwo stanu |1⟩</span>
+                                    <strong id="prob-1-text">50.0%</strong>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill-1" id="prob-1-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <label for="qubit-theta">
+                                <span>Kąt biegunowy θ (superpozycja)</span>
+                                <output id="qubit-theta-out" for="qubit-theta">90°</output>
+                            </label>
+                            <input id="qubit-theta" type="range" min="0" max="180" step="1" value="90">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="qubit-phi">
+                                <span>Faza względna φ</span>
+                                <output id="qubit-phi-out" for="qubit-phi">0°</output>
+                            </label>
+                            <input id="qubit-phi" type="range" min="0" max="360" step="1" value="0">
+                        </div>
+
+                        <div class="btn-row">
+                            <button class="btn-sm" id="measure-btn" type="button" style="background:rgba(16,185,129,0.2); border-color:rgba(16,185,129,0.5); color:#d1fae5;">
+                                Wykonaj pomiar kubitu
+                            </button>
+                            <button class="btn-sm" id="qubit-reset-btn" type="button">Stan równy (θ=90°)</button>
+                        </div>
+
+                        <div class="measurement-badge" id="measurement-result">
+                            Wynik ostatniego pomiaru: brak (kliknij „Wykonaj pomiar kubitu”)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sekcja 5: Szybki quiz -->
+        <section class="content-section reveal" id="quiz">
+            <div class="section-header">
+                <span class="section-tag">05 · Sprawdź intuicję</span>
+                <h2>Krótki test kwantowy</h2>
+                <p>Wybierz odpowiedź, aby sprawdzić zrozumienie opisanych zjawisk.</p>
+            </div>
+
+            <div class="quiz-card" id="quiz-container"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div>
+            <strong>Kwantowy Świat</strong> — interaktywna strona edukacyjna o mechanice kwantowej.
+        </div>
+        <div style="margin-top:0.35rem;">
+            <a href="#top">Wróć na górę strony ↑</a>
+        </div>
+    </footer>
+
+    <script>
+        "use strict";
+
+        // 1. Nawigacja mobilna, pasek postępu i podświetlanie sekcji
+        const menuToggle = document.getElementById("menu-toggle");
+        const navLinks = document.getElementById("nav-links");
+        const navAnchors = Array.from(document.querySelectorAll("nav.nav-links a"));
+        const progressBar = document.getElementById("reading-progress");
+
+        menuToggle.addEventListener("click", () => {
+            const isOpen = navLinks.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.textContent = isOpen ? "✕" : "☰";
+        });
+
+        navAnchors.forEach((link) => {
+            link.addEventListener("click", () => {
+                navLinks.classList.remove("open");
+                menuToggle.setAttribute("aria-expanded", "false");
+                menuToggle.textContent = "☰";
+            });
+        });
+
+        window.addEventListener("scroll", () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+            progressBar.style.width = `${scrolled}%`;
+        }, { passive: true });
+
+        const sections = navAnchors.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    navAnchors.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${entry.target.id}`));
+                }
+            });
+        }, { rootMargin: "-35% 0px -50% 0px" });
+        sections.forEach((sec) => sectionObserver.observe(sec));
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+        // 2. Animacja w banerze (Canvas z falami kwantowymi i cząstkami)
+        const heroCanvas = document.getElementById("hero-canvas");
+        const heroCtx = heroCanvas.getContext("2d");
+        let heroW = 0;
+        let heroH = 0;
+        let pointer = { x: 0.5, y: 0.5, active: false };
+        const particles = [];
+
+        function resizeHeroCanvas() {
+            const rect = heroCanvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            heroW = rect.width;
+            heroH = rect.height;
+            heroCanvas.width = Math.floor(heroW * dpr);
+            heroCanvas.height = Math.floor(heroH * dpr);
+            heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (particles.length === 0) {
+                const count = Math.min(55, Math.max(22, Math.floor(heroW / 26)));
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * heroW,
+                        y: Math.random() * heroH,
+                        r: 1.4 + Math.random() * 2.4,
+                        vx: (Math.random() - 0.5) * 0.45,
+                        vy: (Math.random() - 0.5) * 0.45,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+        }
+
+        heroCanvas.parentElement.addEventListener("pointermove", (e) => {
+            const rect = heroCanvas.parentElement.getBoundingClientRect();
+            pointer.x = (e.clientX - rect.left) / Math.max(1, rect.width);
+            pointer.y = (e.clientY - rect.top) / Math.max(1, rect.height);
+            pointer.active = true;
+        });
+
+        heroCanvas.parentElement.addEventListener("pointerleave", () => {
+            pointer.active = false;
+        });
+
+        window.addEventListener("resize", resizeHeroCanvas);
+        resizeHeroCanvas();
+
+        let heroTime = 0;
+        function renderHero(now) {
+            heroTime = now * 0.0012;
+            heroCtx.clearRect(0, 0, heroW, heroH);
+
+            // Interferujące fale prawdopodobieństwa
+            const waveCount = 3;
+            for (let w = 0; w < waveCount; w++) {
+                heroCtx.beginPath();
+                const baseY = heroH * (0.35 + w * 0.18);
+                const amp = 18 + w * 7;
+                const freq = 0.0065 + w * 0.0022;
+                const speed = heroTime * (1.1 + w * 0.35);
+
+                for (let x = 0; x <= heroW; x += 8) {
+                    const normX = x / Math.max(1, heroW);
+                    const envelope = Math.exp(-Math.pow((normX - (pointer.active ? pointer.x : 0.52)) * 2.4, 2));
+                    const y = baseY
+                        + Math.sin(x * freq + speed) * amp * (0.45 + envelope)
+                        + Math.cos(x * freq * 1.7 - speed * 0.8) * (amp * 0.35);
+                    if (x === 0) heroCtx.moveTo(x, y);
+                    else heroCtx.lineTo(x, y);
+                }
+
+                heroCtx.strokeStyle = w === 0
+                    ? "rgba(56, 189, 248, 0.24)"
+                    : w === 1
+                        ? "rgba(168, 85, 247, 0.20)"
+                        : "rgba(16, 185, 129, 0.16)";
+                heroCtx.lineWidth = 2;
+                heroCtx.stroke();
+            }
+
+            // Cząstki i połączenia kwantowe
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx + Math.cos(heroTime + p.phase) * 0.15;
+                p.y += p.vy + Math.sin(heroTime + p.phase) * 0.15;
+
+                if (p.x < 0) p.x = heroW;
+                if (p.x > heroW) p.x = 0;
+                if (p.y < 0) p.y = heroH;
+                if (p.y > heroH) p.y = 0;
+
+                const alpha = 0.35 + 0.35 * Math.sin(heroTime * 2 + p.phase);
+                heroCtx.beginPath();
+                heroCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                heroCtx.fillStyle = i % 2 === 0
+                    ? `rgba(125, 211, 252, ${alpha})`
+                    : `rgba(192, 132, 252, ${alpha})`;
+                heroCtx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const q = particles[j];
+                    const dx = p.x - q.x;
+                    const dy = p.y - q.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 115) {
+                        heroCtx.beginPath();
+                        heroCtx.moveTo(p.x, p.y);
+                        heroCtx.lineTo(q.x, q.y);
+                        heroCtx.strokeStyle = `rgba(56, 189, 248, ${0.12 * (1 - dist / 115)})`;
+                        heroCtx.lineWidth = 1;
+                        heroCtx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(renderHero);
+        }
+        requestAnimationFrame(renderHero);
+
+        // 3. Symulacja paczki falowej i zasady nieoznaczoności (w jednostkach naturalnych ħ = 1, m = 1)
+        const wpSigmaInput = document.getElementById("wp-sigma");
+        const wpMomentumInput = document.getElementById("wp-momentum");
+        const wpSigmaOut = document.getElementById("wp-sigma-out");
+        const wpMomentumOut = document.getElementById("wp-momentum-out");
+        const wpAnimBtn = document.getElementById("wp-animate-btn");
+        const wpResetBtn = document.getElementById("wp-reset-btn");
+        const wpProbPath = document.getElementById("wp-prob");
+        const wpRealPath = document.getElementById("wp-real");
+        const wpGrid = document.getElementById("wp-grid");
+
+        let wpTime = 0;
+        let wpRunning = false;
+        let wpLastFrame = null;
+
+        function drawAxes(svgGroup, width, height, padLeft, padRight, padTop, padBottom) {
+            svgGroup.replaceChildren();
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+            const midY = padTop + plotH * 0.55;
+
+            const ns = "http://www.w3.org/2000/svg";
+            const addEl = (tag, attrs) => {
+                const el = document.createElementNS(ns, tag);
+                for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+                svgGroup.appendChild(el);
+                return el;
+            };
+
+            for (let i = 0; i <= 4; i++) {
+                const y = padTop + (plotH * i) / 4;
+                addEl("line", {
+                    x1: padLeft, y1: y, x2: padLeft + plotW, y2: y,
+                    stroke: "rgba(148, 163, 184, 0.14)", "stroke-width": 1
+                });
+            }
+
+            addEl("line", {
+                x1: padLeft, y1: midY, x2: padLeft + plotW, y2: midY,
+                stroke: "rgba(148, 163, 184, 0.45)", "stroke-width": 1.3
+            });
+
+            addEl("line", {
+                x1: padLeft + plotW / 2, y1: padTop, x2: padLeft + plotW / 2, y2: padTop + plotH,
+                stroke: "rgba(148, 163, 184, 0.25)", "stroke-width": 1, "stroke-dasharray": "4 4"
+            });
+
+            return { plotW, plotH, midY };
+        }
+
+        function updateWavepacket() {
+            const sigma0 = Number(wpSigmaInput.value);
+            const p0 = Number(wpMomentumInput.value);
+            wpSigmaOut.textContent = sigma0.toFixed(2);
+            wpMomentumOut.textContent = p0.toFixed(1);
+
+            // Szerokość paczki w czasie dla m = 1, ħ = 1: sigma(t) = sigma0 * sqrt(1 + t^2 / (4 * sigma0^4))
+            const sigmaT = sigma0 * Math.sqrt(1 + (wpTime * wpTime) / (4 * Math.pow(sigma0, 4)));
+            const deltaX = sigmaT;
+            const deltaP = 1 / (2 * sigma0);
+            const product = deltaX * deltaP;
+
+            document.getElementById("stat-dx").textContent = deltaX.toFixed(3);
+            document.getElementById("stat-dp").textContent = deltaP.toFixed(3);
+            document.getElementById("stat-prod").textContent = product.toFixed(3);
+
+            const { plotW, plotH, midY } = drawAxes(wpGrid, 700, 320, 24, 24, 20, 24);
+            const xMin = -6;
+            const xMax = 6;
+            const xCenter = p0 * wpTime;
+            const samples = 240;
+
+            let probArea = "";
+            let realLine = "";
+
+            for (let i = 0; i <= samples; i++) {
+                const u = i / samples;
+                const x = xMin + u * (xMax - xMin);
+                const px = 24 + u * plotW;
+
+                const dxShift = x - xCenter;
+                const env = Math.exp(-(dxShift * dxShift) / (2 * sigmaT * sigmaT));
+                const norm = 1 / (Math.sqrt(Math.PI) * sigmaT);
+                const prob = norm * env; // znormalizowana gęstość prawdopodobieństwa
+
+                const phase = p0 * (x - 0.5 * p0 * wpTime);
+                const realPsi = Math.sqrt(prob) * Math.cos(phase);
+
+                const pyProb = midY - Math.min(prob * 130, plotH * 0.48);
+                const pyReal = midY - realPsi * 85;
+
+                probArea += `${i === 0 ? "M" : "L"} ${px.toFixed(1)} ${pyProb.toFixed(1)} `;
+                realLine += `${i === 0 ? "M" : "L"} ${px.toFixed(1)} ${pyReal.toFixed(1)} `;
+            }
+
+            probArea += `L ${24 + plotW} ${midY} L 24 ${midY} Z`;
+            wpProbPath.setAttribute("d", probArea);
+            wpRealPath.setAttribute("d", realLine);
+        }
+
+        function stepWavepacket(now) {
+            if (!wpRunning) return;
+            if (wpLastFrame !== null) {
+                wpTime += Math.min((now - wpLastFrame) / 1000, 0.05) * 0.45;
+                if (wpTime > 6) wpTime = -2;
+            }
+            wpLastFrame = now;
+            updateWavepacket();
+            requestAnimationFrame(stepWavepacket);
+        }
+
+        [wpSigmaInput, wpMomentumInput].forEach((input) => input.addEventListener("input", updateWavepacket));
+
+        wpAnimBtn.addEventListener("click", () => {
+            wpRunning = !wpRunning;
+            wpLastFrame = null;
+            wpAnimBtn.textContent = wpRunning ? "Ewolucja w czasie: Wyłącz" : "Ewolucja w czasie: Włącz";
+            if (wpRunning) requestAnimationFrame(stepWavepacket);
+        });
+
+        wpResetBtn.addEventListener("click", () => {
+            wpRunning = false;
+            wpLastFrame = null;
+            wpTime = 0;
+            wpSigmaInput.value = "1.20";
+            wpMomentumInput.value = "4.0";
+            wpAnimBtn.textContent = "Ewolucja w czasie: Włącz";
+            updateWavepacket();
+        });
+
+        updateWavepacket();
+
+        // 4. Symulacja studni potencjału
+        const wellButtons = Array.from(document.querySelectorAll("[data-n]"));
+        const wellWidthInput = document.getElementById("well-width");
+        const wellWidthOut = document.getElementById("well-width-out");
+        const wellGrid = document.getElementById("well-grid");
+        const wellPsiPath = document.getElementById("well-psi");
+        const wellProbPath = document.getElementById("well-prob");
+
+        let currentN = 1;
+
+        function updateWell() {
+            const L = Number(wellWidthInput.value);
+            wellWidthOut.textContent = `${L.toFixed(2)} nm`;
+
+            const relativeEnergy = (currentN * currentN) / (L * L);
+            document.getElementById("well-nodes").textContent = String(currentN - 1);
+            document.getElementById("well-energy").textContent = `${relativeEnergy.toFixed(2)}×`;
+
+            const { plotW, plotH, midY } = drawAxes(wellGrid, 700, 320, 48, 48, 22, 24);
+            const leftWall = 48;
+            const rightWall = 48 + plotW;
+
+            // Ściany studni potencjału
+            const ns = "http://www.w3.org/2000/svg";
+            const addWall = (x) => {
+                const line = document.createElementNS(ns, "line");
+                line.setAttribute("x1", x);
+                line.setAttribute("y1", 16);
+                line.setAttribute("x2", x);
+                line.setAttribute("y2", 320 - 20);
+                line.setAttribute("stroke", "#f59e0b");
+                line.setAttribute("stroke-width", "3");
+                wellGrid.appendChild(line);
+            };
+            addWall(leftWall);
+            addWall(rightWall);
+
+            const samples = 220;
+            let psiD = "";
+            let probD = `M ${leftWall} ${midY} `;
+
+            for (let i = 0; i <= samples; i++) {
+                const frac = i / samples; // x / L w przedziale [0, 1]
+                const px = leftWall + frac * plotW;
+                const psi = Math.sin(currentN * Math.PI * frac);
+                const prob = psi * psi;
+
+                const pyPsi = midY - psi * (plotH * 0.42);
+                const pyProb = midY - prob * (plotH * 0.44);
+
+                psiD += `${i === 0 ? "M" : "L"} ${px.toFixed(1)} ${pyPsi.toFixed(1)} `;
+                probD += `L ${px.toFixed(1)} ${pyProb.toFixed(1)} `;
+            }
+
+            probD += `L ${rightWall} ${midY} Z`;
+            wellPsiPath.setAttribute("d", psiD);
+            wellProbPath.setAttribute("d", probD);
+        }
+
+        wellButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                currentN = Number(btn.dataset.n);
+                wellButtons.forEach((b) => b.classList.toggle("active-n", b === btn));
+                updateWell();
+            });
+        });
+
+        wellWidthInput.addEventListener("input", updateWell);
+        updateWell();
+
+        // 5. Symulacja kubitu i pomiaru
+        const thetaInput = document.getElementById("qubit-theta");
+        const phiInput = document.getElementById("qubit-phi");
+        const thetaOut = document.getElementById("qubit-theta-out");
+        const phiOut = document.getElementById("qubit-phi-out");
+        const measureBtn = document.getElementById("measure-btn");
+        const qubitResetBtn = document.getElementById("qubit-reset-btn");
+        const blochCanvas = document.getElementById("bloch-canvas");
+        const blochCtx = blochCanvas.getContext("2d");
+
+        let prob0 = 0.5;
+
+        function updateQubit() {
+            const thetaDeg = Number(thetaInput.value);
+            const phiDeg = Number(phiInput.value);
+            thetaOut.textContent = `${thetaDeg}°`;
+            phiOut.textContent = `${phiDeg}°`;
+
+            const theta = (thetaDeg * Math.PI) / 180;
+            const phi = (phiDeg * Math.PI) / 180;
+
+            const cosHalf = Math.cos(theta / 2);
+            const sinHalf = Math.sin(theta / 2);
+            prob0 = cosHalf * cosHalf;
+            const prob1 = sinHalf * sinHalf;
+
+            document.getElementById("prob-0-text").textContent = `${(prob0 * 100).toFixed(1)}%`;
+            document.getElementById("prob-1-text").textContent = `${(prob1 * 100).toFixed(1)}%`;
+            document.getElementById("prob-0-bar").style.width = `${(prob0 * 100).toFixed(1)}%`;
+            document.getElementById("prob-1-bar").style.width = `${(prob1 * 100).toFixed(1)}%`;
+
+            // Rzutowanie 3D na płaszczyznę (x = sin(theta)*cos(phi), y = sin(theta)*sin(phi), z = cos(theta))
+            const vx = Math.sin(theta) * Math.cos(phi);
+            const vy = Math.sin(theta) * Math.sin(phi);
+            const vz = Math.cos(theta);
+
+            const w = blochCanvas.width;
+            const h = blochCanvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = w * 0.36;
+
+            blochCtx.clearRect(0, 0, w, h);
+
+            // Równik (elipsa)
+            blochCtx.beginPath();
+            blochCtx.ellipse(cx, cy, r, r * 0.34, 0, 0, Math.PI * 2);
+            blochCtx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+            blochCtx.lineWidth = 1.5;
+            blochCtx.stroke();
+
+            // Oś pionowa |0> - |1>
+            blochCtx.beginPath();
+            blochCtx.moveTo(cx, cy - r - 12);
+            blochCtx.lineTo(cx, cy + r + 12);
+            blochCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+            blochCtx.stroke();
+
+            blochCtx.fillStyle = "#bae6fd";
+            blochCtx.font = "600 13px sans-serif";
+            blochCtx.textAlign = "center";
+            blochCtx.fillText("|0⟩", cx, cy - r - 16);
+            blochCtx.fillStyle = "#e9d5ff";
+            blochCtx.fillText("|1⟩", cx, cy + r + 24);
+
+            // Wektor stanu
+            const tipX = cx + (vx * 0.75 + vy * 0.35) * r;
+            const tipY = cy - vz * r + vy * 0.25 * r;
+
+            blochCtx.beginPath();
+            blochCtx.moveTo(cx, cy);
+            blochCtx.lineTo(tipX, tipY);
+            blochCtx.strokeStyle = "#34d399";
+            blochCtx.lineWidth = 3;
+            blochCtx.stroke();
+
+            blochCtx.beginPath();
+            blochCtx.arc(tipX, tipY, 7, 0, Math.PI * 2);
+            blochCtx.fillStyle = "#34d399";
+            blochCtx.fill();
+        }
+
+        measureBtn.addEventListener("click", () => {
+            const outcome = Math.random() < prob0 ? "|0⟩" : "|1⟩";
+            const badge = document.getElementById("measurement-result");
+            badge.textContent = `Zmierzono stan ${outcome} (prawdopodobieństwo |0⟩ wynosiło ${(prob0 * 100).toFixed(1)}%).`;
+        });
+
+        qubitResetBtn.addEventListener("click", () => {
+            thetaInput.value = "90";
+            phiInput.value = "0";
+            updateQubit();
+        });
+
+        [thetaInput, phiInput].forEach((el) => el.addEventListener("input", updateQubit));
+        updateQubit();
+
+        // 6. Quiz edukacyjny
+        const quizData = [
+            {
+                q: "Co oznacza zasada nieoznaczoności Δx · Δp ≥ ħ / 2?",
+                options: [
+                    "Że silniejsze zwężenie paczki falowej w położeniu zwiększa rozrzut jej pędu",
+                    "Że w pomiarze kwantowym położenie zawsze równa się pędowi",
+                    "Że elektrony nie mają masy spoczynkowej"
+                ],
+                correct: 0,
+                explain: "Im bardziej zlokalizowana jest paczka falowa (małe Δx), tym szerszego widma fal składowych potrzebuje, co zwiększa nieoznaczoność pędu Δp."
+            },
+            {
+                q: "Jak zmienia się energia stanu podstawowego cząstki w studni potencjału po dwukrotnym zmniejszeniu szerokości L?",
+                options: [
+                    "Maleje dwukrotnie",
+                    "Rośnie czterokrotnie",
+                    "Pozostaje bez zmian"
+                ],
+                correct: 1,
+                explain: "Ponieważ Eₙ ∝ n² / L², zmniejszenie L o połowę zwiększa energię (1/2)² razy — czyli czterokrotnie."
+            },
+            {
+                q: "Co dzieje się ze stanem kubitu w superpozycji podczas pomiaru w bazie {|0⟩, |1⟩}?",
+                options: [
+                    "Kubik zawsze przyjmuje wartość średnią 0,5",
+                    "Stan losowo «zapada się» do |0⟩ lub |1⟩ zgodnie z kwadratami amplitud",
+                    "Pomiar nie wpływa na superpozycję"
+                ],
+                correct: 1,
+                explain: "Pomiar rzutuje stan kwantowy na jeden z wektorów własnych bazy z prawdopodobieństwem równym kwadratowi modułu amplitudy."
+            }
+        ];
+
+        const quizContainer = document.getElementById("quiz-container");
+        let qIndex = 0;
+        let answered = false;
+
+        function renderQuestion() {
+            const item = quizData[qIndex];
+            answered = false;
+            quizContainer.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; color:var(--text-muted); font-size:0.86rem;">
+                    <span>Pytanie ${qIndex + 1} z ${quizData.length}</span>
+                </div>
+                <h3 style="margin:0.55rem 0 0; font-size:1.15rem;">${item.q}</h3>
+                <div class="quiz-options">
+                    ${item.options.map((opt, idx) => `<button class="quiz-option" data-idx="${idx}" type="button">${opt}</button>`).join("")}
+                </div>
+                <div class="quiz-feedback" id="quiz-feedback"></div>
+                <div class="btn-row" style="margin-top:0.9rem;">
+                    <button class="btn-sm" id="next-q-btn" type="button">Następne pytanie →</button>
+                </div>
+            `;
+
+            const optionButtons = Array.from(quizContainer.querySelectorAll(".quiz-option"));
+            const feedback = document.getElementById("quiz-feedback");
+
+            optionButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    if (answered) return;
+                    answered = true;
+                    const chosen = Number(btn.dataset.idx);
+                    optionButtons.forEach((b, i) => {
+                        if (i === item.correct) b.classList.add("correct");
+                        else if (i === chosen) b.classList.add("wrong");
+                    });
+                    feedback.textContent = (chosen === item.correct ? "Dobrze! " : "Nie tym razem. ") + item.explain;
+                });
+            });
+
+            document.getElementById("next-q-btn").addEventListener("click", () => {
+                qIndex = (qIndex + 1) % quizData.length;
+                renderQuestion();
+            });
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
